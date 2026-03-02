@@ -14,11 +14,27 @@ app.get("/", (req, res) => {
 
 app.post("/login", (req, res) => {
   if (req.body.password === PASSWORD) {
-    fs.appendFileSync("log.txt", new Date() + " giriş yaptı\n");
+
+    const ip = req.headers['x-forwarded-for'] || req.socket.remoteAddress;
+    const tarih = new Date().toLocaleString("tr-TR");
+
+    fs.appendFileSync("log.txt", `IP: ${ip} - ${tarih}\n`);
+
     res.sendFile(path.join(__dirname, "public", "site.html"));
   } else {
     res.send("Yanlış şifre");
   }
 });
 
-app.listen(3000, () => console.log("Sunucu çalışıyor"));
+// TEST İÇİN /log SAYFASI
+app.get("/log", (req, res) => {
+  const ip = req.headers['x-forwarded-for'] || req.socket.remoteAddress;
+  const tarih = new Date().toLocaleString("tr-TR");
+
+  fs.appendFileSync("log.txt", `IP: ${ip} - ${tarih}\n`);
+  res.send("Log kaydedildi 👍");
+});
+
+// Render için PORT
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, () => console.log("Sunucu çalışıyor"));
